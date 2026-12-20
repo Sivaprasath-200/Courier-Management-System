@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourierPro — Courier Management System</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ==================== AUTHENTICATION OVERLAY ==================== -->
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon"><i class="fa-solid fa-truck-fast"></i></div>
+        <div>
+          <h1>CourierPro</h1>
+          <p>Logistics &amp; Courier Management</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form active">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" placeholder="admin@courierpro.in" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </button>
+        <div class="auth-divider"><span>OR</span></div>
+        <button type="button" id="demo-login-btn" class="btn btn-outline-primary btn-block">
+          <i class="fa-solid fa-bolt"></i> 1-Click Demo Login (Admin)
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" placeholder="e.g. Priya Nair" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" placeholder="priya@courierpro.in" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" placeholder="Create a password" required minlength="4" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-user-plus"></i> Create Account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== APP SHELL ==================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Fixed Collapsible Left Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="brand-icon"><i class="fa-solid fa-truck-fast"></i></div>
+          <span class="brand-text">CourierPro</span>
+        </div>
+        <button id="sidebar-collapse-btn" class="icon-btn desktop-only" title="Toggle Sidebar">
+          <i class="fa-solid fa-angles-left"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main Navigation">
+        <button class="nav-item active" data-section="dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-section="bookings">
+          <i class="fa-solid fa-boxes-packing"></i>
+          <span>Bookings</span>
+        </button>
+        <button class="nav-item" data-section="tracking">
+          <i class="fa-solid fa-location-crosshairs"></i>
+          <span>Track Shipment</span>
+        </button>
+        <button class="nav-item" data-section="personnel">
+          <i class="fa-solid fa-id-badge"></i>
+          <span>Personnel</span>
+        </button>
+        <button class="nav-item" data-section="routes">
+          <i class="fa-solid fa-route"></i>
+          <span>Routes</span>
+        </button>
+        <button class="nav-item" data-section="billing">
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+          <span>Billing</span>
+        </button>
+        <button class="nav-item" data-section="customers">
+          <i class="fa-solid fa-users"></i>
+          <span>Customers</span>
+        </button>
+        <button class="nav-item" data-section="reports">
+          <i class="fa-solid fa-chart-column"></i>
+          <span>Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-badge">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>DAS017680 • WD-LOG-006</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Sticky Top Navigation Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Open Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h2 id="page-title" class="page-title">Dashboard</h2>
+        </div>
+
+        <div class="topbar-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="global-search" placeholder="Quick search tracking #, customer, or agent..." />
+        </div>
+
+        <div class="topbar-actions">
+          <!-- Dark Mode Toggle -->
+          <button id="theme-toggle-btn" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+
+          <!-- Notifications Bell -->
+          <div class="notification-wrapper">
+            <button id="notif-bell-btn" class="icon-btn" title="Notifications" aria-label="Notifications">
+              <i class="fa-solid fa-bell"></i>
+              <span id="notif-badge" class="notif-badge hidden">0</span>
+            </button>
+            <div id="notif-panel" class="notif-panel hidden">
+              <div class="notif-panel-header">
+                <h4>Notifications (SMS / Email Log)</h4>
+                <button id="clear-notifs-btn" class="btn-link">Clear All</button>
+              </div>
+              <ul id="notif-list" class="notif-list"></ul>
+            </div>
+          </div>
+
+          <!-- User Profile & Logout -->
+          <div class="user-menu">
+            <div class="user-avatar" id="user-avatar">A</div>
+            <div class="user-info">
+              <span id="user-name-display" class="user-name">Admin User</span>
+              <span class="user-role">Operations Manager</span>
+            </div>
+            <button id="logout-btn" class="icon-btn" title="Logout" aria-label="Logout">
+              <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Area -->
+      <main class="content">
+        <!-- ==================== 1. DASHBOARD SECTION ==================== -->
+        <section id="section-dashboard" class="page-section active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon bg-rose"><i class="fa-solid fa-box"></i></div>
+              <div class="kpi-body">
+                <span class="kpi-label">Total Bookings</span>
+                <h3 id="kpi-total">0</h3>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon bg-blue"><i class="fa-solid fa-truck-moving"></i></div>
+              <div class="kpi-body">
+                <span class="kpi-label">In Transit</span>
+                <h3 id="kpi-transit">0</h3>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon bg-amber"><i class="fa-solid fa-motorcycle"></i></div>
+              <div class="kpi-body">
+                <span class="kpi-label">Out for Delivery</span>
+                <h3 id="kpi-out">0</h3>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon bg-green"><i class="fa-solid fa-circle-check"></i></div>
+              <div class="kpi-body">
+                <span class="kpi-label">Delivered</span>
+                <h3 id="kpi-delivered">0</h3>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon bg-purple"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+              <div class="kpi-body">
+                <span class="kpi-label">Total Revenue</span>
+                <h3 id="kpi-revenue">₹0</h3>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Shipment Status Distribution</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="dashboard-status-chart"></canvas>
+              </div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Shipment Volume &amp; Revenue</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="dashboard-volume-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Bookings</h3>
+              <button class="btn btn-sm btn-primary" data-goto="bookings">
+                <i class="fa-solid fa-plus"></i> Manage Bookings
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tracking #</th>
+                    <th>Sender</th>
+                    <th>Receiver</th>
+                    <th>Weight</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-recent-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. BOOKINGS SECTION ==================== -->
+        <section id="section-bookings" class="page-section">
+          <div class="section-toolbar">
+            <div class="toolbar-filters">
+              <div class="input-icon">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" id="booking-search" placeholder="Search tracking #, sender, receiver..." />
+              </div>
+              <select id="booking-status-filter">
+                <option value="ALL">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="In Transit">In Transit</option>
+                <option value="Out for Delivery">Out for Delivery</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <button id="add-booking-btn" class="btn btn-primary">
+              <i class="fa-solid fa-plus"></i> New Booking
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tracking #</th>
+                    <th>Sender</th>
+                    <th>Receiver</th>
+                    <th>Weight (kg)</th>
+                    <th>Agent / Route</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="bookings-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. TRACK SHIPMENT SECTION ==================== -->
+        <section id="section-tracking" class="page-section">
+          <div class="card tracking-search-card">
+            <h3>Live Shipment Tracker</h3>
+            <p class="muted-text">Enter a tracking number (e.g., <strong>CR-2026-001</strong> or <strong>CR-2026-002</strong>) to inspect its live journey, update status, or capture Proof of Delivery.</p>
+            <form id="tracking-search-form" class="tracking-search-bar">
+              <input type="text" id="tracking-input" placeholder="Enter Tracking Number (e.g. CR-2026-001)" required />
+              <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-location-dot"></i> Track
+              </button>
+            </form>
+          </div>
+
+          <div id="tracking-result-card" class="card hidden">
+            <div class="tracking-header">
+              <div>
+                <span class="muted-text">Tracking Number</span>
+                <h3 id="track-number-display">CR-2026-001</h3>
+              </div>
+              <div id="track-status-badge"></div>
+            </div>
+
+            <!-- Visual Step-by-Step Timeline -->
+            <div id="tracking-timeline" class="tracking-timeline"></div>
+
+            <div class="tracking-details-grid">
+              <div class="detail-box">
+                <span class="muted-text">Sender</span>
+                <strong id="track-sender">—</strong>
+              </div>
+              <div class="detail-box">
+                <span class="muted-text">Receiver</span>
+                <strong id="track-receiver">—</strong>
+              </div>
+              <div class="detail-box">
+                <span class="muted-text">Weight &amp; Amount</span>
+                <strong id="track-weight-amount">—</strong>
+              </div>
+              <div class="detail-box">
+                <span class="muted-text">Assigned Agent</span>
+                <strong id="track-agent">—</strong>
+              </div>
+            </div>
+
+            <!-- Direct Status Update & Proof of Delivery -->
+            <div class="tracking-actions-box">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="track-status-select">Update Shipment Status</label>
+                  <select id="track-status-select">
+                    <option value="Pending">Pending</option>
+                    <option value="In Transit">In Transit</option>
+                    <option value="Out for Delivery">Out for Delivery</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                </div>
+                <div class="form-group" style="align-self: flex-end;">
+                  <button id="track-update-btn" class="btn btn-primary">
+                    <i class="fa-solid fa-arrows-rotate"></i> Update Status
+                  </button>
+                </div>
+              </div>
+
+              <!-- Proof of Delivery Section -->
+              <div id="pod-section" class="pod-section hidden">
+                <h4><i class="fa-solid fa-signature"></i> Proof of Delivery (POD)</h4>
+                <p class="muted-text">Draw receiver signature below or enter a confirmation note.</p>
+                <div class="signature-pad-wrap">
+                  <canvas id="signature-canvas" width="420" height="140"></canvas>
+                  <button type="button" id="clear-sig-btn" class="btn btn-sm btn-outline">Clear Signature</button>
+                </div>
+                <div class="form-group">
+                  <label for="pod-note">Delivery Confirmation Note</label>
+                  <input type="text" id="pod-note" placeholder="e.g. Received by security desk / signed by recipient" />
+                </div>
+                <button type="button" id="save-pod-btn" class="btn btn-primary">
+                  <i class="fa-solid fa-check-double"></i> Confirm Delivery &amp; Save POD
+                </button>
+              </div>
+
+              <div id="pod-saved-preview" class="pod-saved-preview hidden">
+                <h4><i class="fa-solid fa-circle-check text-green"></i> Proof of Delivery Recorded</h4>
+                <p id="pod-saved-note"></p>
+                <img id="pod-saved-img" alt="Receiver Signature" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. PERSONNEL SECTION ==================== -->
+        <section id="section-personnel" class="page-section">
+          <div class="section-toolbar">
+            <div class="input-icon">
+              <i class="fa-solid fa-search"></i>
+              <input type="text" id="personnel-search" placeholder="Search delivery personnel..." />
+            </div>
+            <button id="add-personnel-btn" class="btn btn-primary">
+              <i class="fa-solid fa-user-plus"></i> Add Personnel
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Contact</th>
+                    <th>Vehicle</th>
+                    <th>Assigned Routes</th>
+                    <th>Active Deliveries</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="personnel-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. ROUTES SECTION ==================== -->
+        <section id="section-routes" class="page-section">
+          <div class="section-toolbar">
+            <div class="input-icon">
+              <i class="fa-solid fa-search"></i>
+              <input type="text" id="route-search" placeholder="Search routes or stops..." />
+            </div>
+            <button id="add-route-btn" class="btn btn-primary">
+              <i class="fa-solid fa-plus"></i> Create Route
+            </button>
+          </div>
+
+          <div id="routes-grid" class="routes-grid"></div>
+        </section>
+
+        <!-- ==================== 6. BILLING SECTION ==================== -->
+        <section id="section-billing" class="page-section">
+          <div class="section-toolbar">
+            <div class="toolbar-filters">
+              <select id="invoice-status-filter">
+                <option value="ALL">All Invoices</option>
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+                <option value="Overdue">Overdue</option>
+              </select>
+            </div>
+            <button id="generate-invoice-btn" class="btn btn-primary">
+              <i class="fa-solid fa-file-circle-plus"></i> Generate Invoice
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Invoice ID</th>
+                    <th>Booking / Tracking #</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="invoices-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. CUSTOMERS SECTION ==================== -->
+        <section id="section-customers" class="page-section">
+          <div class="section-toolbar">
+            <div class="input-icon">
+              <i class="fa-solid fa-search"></i>
+              <input type="text" id="customer-search" placeholder="Search customers..." />
+            </div>
+            <button id="add-customer-btn" class="btn btn-primary">
+              <i class="fa-solid fa-user-plus"></i> Add Customer
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Preferences</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 8. REPORTS SECTION ==================== -->
+        <section id="section-reports" class="page-section">
+          <div class="section-toolbar">
+            <div>
+              <h3>Analytics &amp; Performance Reports</h3>
+              <p class="muted-text">Export operational data or print a clean PDF summary.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="export-csv-btn" class="btn btn-outline-primary">
+                <i class="fa-solid fa-file-csv"></i> Export to CSV
+              </button>
+              <button id="print-report-btn" class="btn btn-primary">
+                <i class="fa-solid fa-print"></i> Print / Save as PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card chart-card">
+              <div class="card-header"><h3>Revenue by Status</h3></div>
+              <div class="chart-container">
+                <canvas id="reports-revenue-chart"></canvas>
+              </div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header"><h3>Agent Delivery Performance</h3></div>
+              <div class="chart-container">
+                <canvas id="reports-agent-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Delivery Personnel Performance Summary</h3></div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Agent Name</th>
+                    <th>Vehicle</th>
+                    <th>Assigned Bookings</th>
+                    <th>Delivered</th>
+                    <th>In Progress</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-agent-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <!-- Booking Modal -->
+    <div id="booking-modal" class="modal hidden">
+      <div class="modal-header">
+        <h3 id="booking-modal-title">New Booking</h3>
+        <button class="icon-btn modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="booking-form" class="modal-body">
+        <input type="hidden" id="booking-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="booking-sender">Sender Name</label>
+            <input type="text" id="booking-sender" required />
+          </div>
+          <div class="form-group">
+            <label for="booking-receiver">Receiver Name</label>
+            <input type="text" id="booking-receiver" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="booking-weight">Weight (kg)</label>
+            <input type="number" id="booking-weight" step="0.1" min="0.1" required />
+          </div>
+          <div class="form-group">
+            <label for="booking-amount">Amount (₹)</label>
+            <input type="number" id="booking-amount" min="1" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="booking-agent">Assign Delivery Agent</label>
+            <select id="booking-agent"></select>
+          </div>
+          <div class="form-group">
+            <label for="booking-status">Status</label>
+            <select id="booking-status">
+              <option value="Pending">Pending</option>
+              <option value="In Transit">In Transit</option>
+              <option value="Out for Delivery">Out for Delivery</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group checkbox-group" id="auto-invoice-wrap">
+          <input type="checkbox" id="booking-auto-invoice" checked />
+          <label for="booking-auto-invoice">Auto-generate matching Invoice</label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline modal-close">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Booking</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Personnel Modal -->
+    <div id="personnel-modal" class="modal hidden">
+      <div class="modal-header">
+        <h3 id="personnel-modal-title">Add Personnel</h3>
+        <button class="icon-btn modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="personnel-form" class="modal-body">
+        <input type="hidden" id="personnel-id" />
+        <div class="form-group">
+          <label for="personnel-name">Full Name</label>
+          <input type="text" id="personnel-name" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="personnel-contact">Contact Number</label>
+            <input type="text" id="personnel-contact" required />
+          </div>
+          <div class="form-group">
+            <label for="personnel-vehicle">Vehicle</label>
+            <input type="text" id="personnel-vehicle" placeholder="e.g. Tata Ace / Bike" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="personnel-routes">Assigned Routes</label>
+            <input type="text" id="personnel-routes" placeholder="e.g. South Mumbai Express" />
+          </div>
+          <div class="form-group">
+            <label for="personnel-status">Status</label>
+            <select id="personnel-status">
+              <option value="Active">Active</option>
+              <option value="On Leave">On Leave</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline modal-close">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Personnel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Route Modal -->
+    <div id="route-modal" class="modal hidden">
+      <div class="modal-header">
+        <h3 id="route-modal-title">Create Route</h3>
+        <button class="icon-btn modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="route-form" class="modal-body">
+        <input type="hidden" id="route-id" />
+        <div class="form-group">
+          <label for="route-name">Route Name</label>
+          <input type="text" id="route-name" required />
+        </div>
+        <div class="form-group">
+          <label for="route-stops">Stops (comma-separated)</label>
+          <input type="text" id="route-stops" placeholder="Hub A, Dadar, Bandra, Andheri" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="route-agent">Assigned Personnel</label>
+            <select id="route-agent"></select>
+          </div>
+          <div class="form-group">
+            <label for="route-status">Status</label>
+            <select id="route-status">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline modal-close">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Route</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Customer Modal -->
+    <div id="customer-modal" class="modal hidden">
+      <div class="modal-header">
+        <h3 id="customer-modal-title">Add Customer</h3>
+        <button class="icon-btn modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="customer-form" class="modal-body">
+        <input type="hidden" id="customer-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="customer-name">Full Name</label>
+            <input type="text" id="customer-name" required />
+          </div>
+          <div class="form-group">
+            <label for="customer-email">Email</label>
+            <input type="email" id="customer-email" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="customer-phone">Phone</label>
+            <input type="text" id="customer-phone" required />
+          </div>
+          <div class="form-group">
+            <label for="customer-prefs">Preferences</label>
+            <input type="text" id="customer-prefs" placeholder="e.g. Morning delivery, SMS alerts" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="customer-address">Address</label>
+          <input type="text" id="customer-address" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline modal-close">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Customer</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Customer Detail & Reviews Modal -->
+    <div id="customer-detail-modal" class="modal modal-lg hidden">
+      <div class="modal-header">
+        <h3 id="cust-detail-name">Customer Details</h3>
+        <button class="icon-btn modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="cust-detail-info" class="cust-detail-info"></div>
+        <h4 class="mt-1">Delivery History</h4>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr><th>Tracking #</th><th>Receiver</th><th>Amount</th><th>Date</th><th>Status</th></tr>
+            </thead>
+            <tbody id="cust-history-tbody"></tbody>
+          </table>
+        </div>
+        <h4 class="mt-1">Customer Reviews &amp; Ratings</h4>
+        <div id="cust-reviews-list" class="reviews-list"></div>
+      </div>
+    </div>
+
+    <!-- Payment Gateway Modal -->
+    <div id="payment-modal" class="modal hidden">
+      <div class="modal-header">
+        <h3>Simulated Payment Gateway</h3>
+        <button class="icon-btn modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="payment-form" class="modal-body">
+        <input type="hidden" id="pay-invoice-id" />
+        <div class="payment-summary">
+          <span>Invoice: <strong id="pay-invoice-label">INV-001</strong></span>
+          <span>Amount Due: <strong id="pay-amount-label">₹0</strong></span>
+        </div>
+        <div class="form-group">
+          <label for="pay-method">Payment Method</label>
+          <select id="pay-method">
+            <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+            <option value="Card">Credit / Debit Card</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="pay-ref">UPI ID or Card Number</label>
+          <input type="text" id="pay-ref" placeholder="user@okaxis or 4242 •••• •••• 4242" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline modal-close">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-lock"></i> Pay Now
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Generate Invoice Modal -->
+    <div id="invoice-modal" class="modal hidden">
+      <div class="modal-header">
+        <h3>Generate Invoice</h3>
+        <button class="icon-btn modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="invoice-form" class="modal-body">
+        <div class="form-group">
+          <label for="inv-booking-select">Select Booking</label>
+          <select id="inv-booking-select" required></select>
+        </div>
+        <div class="form-group">
+          <label for="inv-status-select">Initial Status</label>
+          <select id="inv-status-select">
+            <option value="Pending">Pending</option>
+            <option value="Paid">Paid</option>
+            <option value="Overdue">Overdue</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline modal-close">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Main Script -->
+  <script src="script.js"></script>
+</body>
+</html>
